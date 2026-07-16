@@ -1,5 +1,9 @@
-# WinChess
+﻿# WinChess
 
+[![Build and test](https://github.com/binarylab2022-del/WinChess/actions/workflows/build.yml/badge.svg)](https://github.com/binarylab2022-del/WinChess/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/binarylab2022-del/WinChess)](https://github.com/binarylab2022-del/WinChess/releases)
+[![License](https://img.shields.io/github/license/binarylab2022-del/WinChess)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)](#requirements)
 WinChess is an open-source chess application for Windows. It combines a native C++ chess engine, a WPF desktop interface, and a UCI command-line host that can be loaded by compatible chess GUIs.
 
 > **Project status:** early public release. The native core has a substantial regression suite, but playing strength and Windows packaging still need broader community testing.
@@ -102,6 +106,10 @@ The WinChess source code is licensed under the [MIT License](LICENSE).
 
 The bundled Cburnett chess-piece SVG files are separately licensed under **CC BY-SA 3.0**. SharpVectors is a BSD-3-Clause dependency. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ChessGUI/Pieces/README.md](ChessGUI/Pieces/README.md).
 
-## Credits
+## Authors
+- **Touil Ghassen** — Project lead, architecture, and chess-engine development
+- **[BAZIZ Chafia](https://github.com/ChiChiNour310)** — Developer
+- **[BOUAKAZ Ahlem](https://github.com/ahlambkz0923)** — Developer
+See [AUTHORS.md](AUTHORS.md) for the complete authorship and attribution policy.
 
-The UCI engine identifies the original author as **Ahlem Chafia**. The public repository is maintained through the BinaryLab GitHub account with contributions welcomed from the community.
+

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -56,7 +56,7 @@ namespace ChessGUI
         };
 
         private BoardSnapshot _boardSnapshot = new();
-        private Button selectedSquare = null;
+        private Button? selectedSquare;
         private int selectedRow;
         private int selectedCol;
         private bool whiteIsHuman = true;
@@ -67,8 +67,8 @@ namespace ChessGUI
         private bool _engineThinking = false;
         private bool _boardFlipped = false;
         private int _boardThemeIndex = 0;
-        private Button derniereFrom = null;
-        private Button derniereTo = null;
+        private Button? derniereFrom;
+        private Button? derniereTo;
         private int depthWhite = 4;
         private int depthBlack = 4;
 
@@ -89,7 +89,7 @@ namespace ChessGUI
         private int _benchmarkDraws;
         private int _benchmarkLosses;
 
-        private ContentPresenter GetPresenter(Button cell)
+        private ContentPresenter? GetPresenter(Button cell)
        {
             var innerGrid = cell.Content as Grid;
             if (innerGrid == null) return null;
@@ -238,7 +238,7 @@ namespace ChessGUI
                 {
                     var engine = ToEngineCoordinate(displayRow, displayCol);
                     PieceCode piece = _boardSnapshot.PieceAtCanonical(engine.row, engine.col);
-                    ContentPresenter presenter = GetPresenter(squares[displayRow, displayCol]);
+                    ContentPresenter? presenter = GetPresenter(squares[displayRow, displayCol]);
                     if (presenter != null)
                         presenter.Content = PieceToImage(piece);
                 }
@@ -248,7 +248,7 @@ namespace ChessGUI
             MettreAJourListeCoups();
         }
 
-        private ImageSource ChargerSourcePiece(PieceCode piece)
+        private ImageSource? ChargerSourcePiece(PieceCode piece)
         {
             if (piece == PieceCode.Empty) return null;
             if (_pieceSources.TryGetValue(piece, out ImageSource source)) return source;
@@ -266,7 +266,7 @@ namespace ChessGUI
                 TextAsGeometry = false
             };
             var converter = new FileSvgReader(settings);
-            DrawingGroup drawing = converter.Read(path);
+            DrawingGroup? drawing = converter.Read(path);
             if (drawing == null) return null;
 
             var image = new DrawingImage(drawing);
@@ -275,9 +275,9 @@ namespace ChessGUI
             return image;
         }
 
-        private Image PieceToImage(PieceCode piece)
+        private Image? PieceToImage(PieceCode piece)
         {
-            ImageSource source = ChargerSourcePiece(piece);
+            ImageSource? source = ChargerSourcePiece(piece);
             if (source == null) return null;
             return new Image
             {
@@ -312,7 +312,7 @@ namespace ChessGUI
             bool check = ChessAPI.CoteAuTraitEnEchec();
             string side = _boardSnapshot.WhiteToMove ? "White" : "Black";
             TxtPositionState.Text =
-                $"{side}{(check ? " — CHECK" : string.Empty)}\n" +
+                $"{side}{(check ? " â€” CHECK" : string.Empty)}\n" +
                 $"Castling: {FormatCastlingRights(_boardSnapshot.CastlingRights)}\n" +
                 $"EP: {DisplaySquareName(_boardSnapshot.EnPassantDisplaySquare)}  " +
                 $"Half: {_boardSnapshot.HalfmoveClock}  Move: {_boardSnapshot.FullmoveNumber}";
@@ -466,7 +466,7 @@ namespace ChessGUI
                 int movesToMate = (pliesToMate + 1) / 2;
                 bool rootSideWins = score > 0;
                 bool whiteWins = rootSideWins == _analysisRootWhiteToMove;
-                return $"Mate in {movesToMate} — {(whiteWins ? "White" : "Black")}";
+                return $"Mate in {movesToMate} â€” {(whiteWins ? "White" : "Black")}";
             }
 
             // Negamax reports the value from the root side-to-move perspective.
@@ -481,10 +481,10 @@ namespace ChessGUI
         {
             SearchProgress progress = ChessAPI.GetSearchProgress();
             string bestMove = string.IsNullOrWhiteSpace(progress.BestMoveUci) || progress.BestMoveUci == "0000"
-                ? "—"
+                ? "â€”"
                 : progress.BestMoveUci;
             string pv = string.IsNullOrWhiteSpace(progress.PrincipalVariationUci)
-                ? "—"
+                ? "â€”"
                 : progress.PrincipalVariationUci;
             long nps = progress.ElapsedMilliseconds > 0
                 ? (long)(progress.Nodes * 1000UL / (ulong)progress.ElapsedMilliseconds)
@@ -493,17 +493,17 @@ namespace ChessGUI
             TxtAnalyseCoup.Text = $"Best move: {bestMove}";
             TxtAnalyseScore.Text = progress.CompletedDepth > 0
                 ? $"Score: {FormatSearchScore(progress.Score)}"
-                : "Score: calculating…";
+                : "Score: calculatingâ€¦";
             TxtAnalysePV.Text = pv;
             TxtLiveDepth.Text = progress.CompletedDepth > 0
-                ? $"{progress.CompletedDepth} complete · {Math.Max(progress.CurrentDepth, progress.CompletedDepth)} current"
+                ? $"{progress.CompletedDepth} complete آ· {Math.Max(progress.CurrentDepth, progress.CompletedDepth)} current"
                 : $"{progress.CurrentDepth} current";
             TxtLiveTime.Text = FormatElapsed(progress.ElapsedMilliseconds);
             TxtLiveNodes.Text = progress.Nodes.ToString("N0");
             TxtLiveNps.Text = nps.ToString("N0");
             TxtAnalyseStats.Text = progress.CompletedDepth > 0
                 ? $"Last completed depth {progress.CompletedDepth}. The PV is updated only after a full iteration."
-                : "Searching the first complete iteration…";
+                : "Searching the first complete iterationâ€¦";
 
             if (progress.IsSearching)
             {
@@ -526,9 +526,9 @@ namespace ChessGUI
             _analysisRootWhiteToMove = rootWhiteToMove;
             PanelAnalyse.Visibility = Visibility.Visible;
             TxtAnalyseStatus.Text = status;
-            TxtAnalyseCoup.Text = "Best move: —";
-            TxtAnalyseScore.Text = "Score: calculating…";
-            TxtAnalysePV.Text = "—";
+            TxtAnalyseCoup.Text = "Best move: â€”";
+            TxtAnalyseScore.Text = "Score: calculatingâ€¦";
+            TxtAnalysePV.Text = "â€”";
             TxtLiveDepth.Text = "0 current";
             TxtLiveTime.Text = "0 ms";
             TxtLiveNodes.Text = "0";
@@ -557,13 +557,13 @@ namespace ChessGUI
             _liveAnalysisTimer.Stop();
             PanelAnalyse.Visibility = Visibility.Visible;
             TxtAnalyseStatus.Text = "Ready";
-            TxtAnalyseCoup.Text = "Best move: —";
-            TxtAnalyseScore.Text = "Score: —";
-            TxtAnalysePV.Text = "—";
-            TxtLiveDepth.Text = "—";
-            TxtLiveTime.Text = "—";
-            TxtLiveNodes.Text = "—";
-            TxtLiveNps.Text = "—";
+            TxtAnalyseCoup.Text = "Best move: â€”";
+            TxtAnalyseScore.Text = "Score: â€”";
+            TxtAnalysePV.Text = "â€”";
+            TxtLiveDepth.Text = "â€”";
+            TxtLiveTime.Text = "â€”";
+            TxtLiveNodes.Text = "â€”";
+            TxtLiveNps.Text = "â€”";
             TxtAnalyseStats.Text = "Choose Analyze to evaluate the current position.";
             BtnAnalyse.IsEnabled = true;
             BtnAnalyseToolbar.IsEnabled = true;
@@ -644,7 +644,7 @@ namespace ChessGUI
         private async void BtnStopAnalyse_Click(object sender, RoutedEventArgs e)
         {
             if (!_engineThinking) return;
-            TxtAnalyseStatus.Text = "Stopping…";
+            TxtAnalyseStatus.Text = "Stoppingâ€¦";
             await StopAllSearchesAsync();
         }
         private void UpdateOpeningVarietySummary()
@@ -719,7 +719,7 @@ namespace ChessGUI
             if (dialog.ShowDialog(this) != true) return;
 
             BtnImportEngine.IsEnabled = false;
-            TxtExternalEngine.Text = "Connecting to the selected UCI engine…";
+            TxtExternalEngine.Text = "Connecting to the selected UCI engineâ€¦";
             try
             {
                 using var connectCts = new System.Threading.CancellationTokenSource(
@@ -804,7 +804,7 @@ namespace ChessGUI
         private async void BtnStopBenchmark_Click(object sender, RoutedEventArgs e)
         {
             if (!_benchmarkRunning) return;
-            TxtBenchmarkStatus.Text = "Stopping benchmark…";
+            TxtBenchmarkStatus.Text = "Stopping benchmarkâ€¦";
             _benchmarkCts?.Cancel();
             ChessAPI.StopSearch();
             if (_externalUciEngine is not null)
@@ -980,7 +980,7 @@ namespace ChessGUI
                         else
                         {
                             TxtBenchmarkStatus.Text =
-                                $"Game {game + 1}/{games}: {external.DisplayName} thinking…";
+                                $"Game {game + 1}/{games}: {external.DisplayName} thinkingâ€¦";
                             string response = await external.GetBestMoveAsync(
                                 ChessAPI.GetFENString(), timePerMove, token);
                             if (!PlayExternalUciMove(response))
@@ -1158,7 +1158,7 @@ namespace ChessGUI
             TourIndicateur.Stroke = blanc ? Brushes.Gray : Brushes.White;
             TourIndicateur.StrokeThickness = 1;
             TourTexte.Text = (blanc ? "White's Turn" : "Black's Turn") +
-                (echec ? " — CHECK" : string.Empty);
+                (echec ? " â€” CHECK" : string.Empty);
             int eval = ChessAPI.GetEvaluation();
             string evalStr = eval > 0 ? $"+{eval / 100.0:F1}" : $"{eval / 100.0:F1}";
             TxtEval.Text = $"Eval: {evalStr}";
@@ -1181,7 +1181,7 @@ namespace ChessGUI
                 IndicateurBlanc.BorderThickness = new Thickness(1);
             }
             MettreAJourNomsJoueurs();
-            TxtTime.Text = "—";
+            TxtTime.Text = "â€”";
             TxtNodes.Text = ChessAPI.GetNoeuds64().ToString("N0");
         }
         private void MettreAJourNomsJoueurs()
@@ -1902,7 +1902,7 @@ namespace ChessGUI
             
             var btnOK = new Button
             {
-                Content = "✔ Apply",
+                Content = "âœ” Apply",
                 Width = 100,
                 Height = 32,
                 Background = new SolidColorBrush(Color.FromRgb(46, 196, 182)),
