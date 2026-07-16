@@ -1,0 +1,16 @@
+Phase 7.1 — Strict Opening Variety
+
+Native test command:
+  g++ -std=c++17 -Wall -Wextra -Wpedantic -O2 -pthread \
+    -I../ChessDLL ChessCoreTests.cpp -o chess_core_tests
+  ./chess_core_tests
+
+Expected result:
+  All chess-core correctness tests passed.
+
+Coverage added:
+  - near-equal score tolerance enforcement;
+  - zero-probability deterministic best-move behavior;
+  - mate-score randomization protection;
+  - seeded opening variation reproducibility;
+  - benchmark-mode opening-variation disablement.

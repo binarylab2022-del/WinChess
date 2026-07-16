@@ -1,0 +1,21 @@
+Phase 5 — Board Representation and UI Interaction
+
+Native regression command:
+  g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic ChessCoreTests.cpp -o chess_core_phase5
+
+Result:
+  All chess-core correctness tests passed.
+
+Sanitizer regression command:
+  g++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer ChessCoreTests.cpp -o chess_core_phase5_asan
+  ASAN_OPTIONS=detect_leaks=0 ./chess_core_phase5_asan
+
+Result:
+  All chess-core correctness tests passed.
+
+Additional validation:
+  MainWindow.xaml XML parsed successfully.
+  ChessGUI.csproj XML parsed successfully.
+
+Not run here:
+  Visual Studio / MSVC DLL build, WPF compile/runtime test, and Windows UCI executable test.

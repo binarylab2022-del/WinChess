@@ -1,0 +1,469 @@
+<Window x:Class="ChessGUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ChessGUI"
+        mc:Ignorable="d"
+        Title="WinChess"
+        Height="760" Width="1100"
+        WindowState="Maximized"
+        SizeToContent="Manual"
+        MinHeight="620" MinWidth="950"
+        Background="#1A1A2E">
+
+    <Window.Resources>
+        <Style x:Key="BtnToolbar" TargetType="Button">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="5" Padding="10,0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LabelInfo" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#6C7A9C"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,10,0,3"/>
+        </Style>
+
+        <Style x:Key="AnalysisMetric" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#E0E6F0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Main board area. The Viewbox contains an 816×816 design surface,
+             so the chessboard remains perfectly square at every window size. -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="40"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="#16213E">
+                <Grid Margin="12,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Name="TourIndicateur" Width="16" Height="16" Fill="White" Margin="0,0,8,0"/>
+                        <TextBlock Name="TourTexte" Text="White's Turn"
+                                   Foreground="#E0E6F0" FontSize="14" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Column="2"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Disabled"
+                                  VerticalAlignment="Center"
+                                  MaxWidth="900">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Perft" Name="BtnPerft" Width="55" Background="#E67E22" Style="{StaticResource BtnToolbar}" Click="BtnPerft_Click"/>
+                            <Button Content="FEN" Name="BtnFEN" Width="50" Background="#2980B9" Style="{StaticResource BtnToolbar}" Click="BtnFEN_Click"/>
+                            <Button Content="PGN" Name="BtnPGN" Width="50" Background="#C0392B" Style="{StaticResource BtnToolbar}" Click="BtnPGN_Click"/>
+                            <Button Content="📂 PGN" Name="BtnChargerPGN" Width="70" Background="#8E44AD" Style="{StaticResource BtnToolbar}" Click="BtnChargerPGN_Click"/>
+                            <Button Content="↩ Undo" Name="BtnAnnuler" Width="80" Background="#607D8B" Style="{StaticResource BtnToolbar}" Click="BtnAnnuler_Click"/>
+                            <Button Content="💡 Hint" Name="BtnHint" Width="65" Background="#6C5CE7" Style="{StaticResource BtnToolbar}" Click="BtnHint_Click"/>
+                            <Button Content="🔍 Analyze" Name="BtnAnalyseToolbar" Width="85" Background="#7B1FA2" Style="{StaticResource BtnToolbar}" Click="BtnAnalyse_Click"/>
+                            <Button Content="↻ Flip" Name="BtnFlip" Width="60" Background="#795548" Style="{StaticResource BtnToolbar}" Click="BtnFlip_Click"/>
+                            <Button Content="▣ Theme" Name="BtnTheme" Width="70" Background="#00897B" Style="{StaticResource BtnToolbar}" Click="BtnTheme_Click"/>
+                            <Button Content="New Game" Name="BtnNouvellePartie" Width="100" Background="#27AE60" Style="{StaticResource BtnToolbar}" Click="BtnNouvellePartie_Click"/>
+                            <Button Content="Player vs Engine" Name="BtnMode" Width="120" Background="#34495E" Style="{StaticResource BtnToolbar}" Click="BtnMode_Click"/>
+                            <Button Content="⚙ Depth" Name="BtnDepth" Width="70" Background="#455A64" Style="{StaticResource BtnToolbar}" Click="BtnDepth_Click"/>
+                            <Button Content="⚔ Benchmark" Name="BtnBenchmarkToolbar" Width="94" Background="#B26A00" Style="{StaticResource BtnToolbar}" Click="BtnBenchmark_Click"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1" Background="#16213E" BorderBrush="#0F3460" BorderThickness="0,0,0,1">
+                <Grid Margin="15,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="IndicateurNoir" Width="22" Height="22" CornerRadius="11" Background="#1A1A1A" BorderBrush="#555" BorderThickness="2" Margin="0,0,10,0"/>
+                        <TextBlock Name="NomJoueurNoir" Text="Engine (Black)"
+                                   Foreground="#B0BEC5" FontSize="13" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <WrapPanel Grid.Column="1" Name="prisesNoires" VerticalAlignment="Center" Margin="10,0"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Viewbox Stretch="Uniform" StretchDirection="Both"
+                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid Width="816" Height="816" ClipToBounds="True">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="800"/>
+                            <RowDefinition Height="16"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="800"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ItemsControl Name="RankCoordinates" Grid.Column="0" Grid.Row="0" IsHitTestVisible="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="1" Rows="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="#6C7A9C" FontSize="10" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Grid Grid.Column="1" Grid.Row="0" Name="BoardGrid" Width="800" Height="800" ClipToBounds="True"/>
+
+                        <ItemsControl Name="FileCoordinates" Grid.Column="1" Grid.Row="1" IsHitTestVisible="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" Columns="8"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="#6C7A9C" FontSize="10" FontWeight="Bold"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Viewbox>
+            </Grid>
+
+            <Border Grid.Row="3" Background="#16213E" BorderBrush="#0F3460" BorderThickness="0,1,0,0">
+                <Grid Margin="15,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border x:Name="IndicateurBlanc" Width="22" Height="22" CornerRadius="11" Background="White" BorderBrush="#AAA" BorderThickness="2" Margin="0,0,10,0"/>
+                        <TextBlock Name="NomJoueurBlanc" Text="Player (White)"
+                                   Foreground="#B0BEC5" FontSize="13" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <WrapPanel Grid.Column="1" Name="prisesBlanches" VerticalAlignment="Center" Margin="10,0"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Right panel: current position details and live engine telemetry. -->
+        <Border Grid.Column="1" Background="#16213E" BorderBrush="#0F3460" BorderThickness="1,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" MaxHeight="610">
+                    <StackPanel Margin="14,10,14,8">
+                        <Border x:Name="PanelAnalyse" Background="#12122A"
+                                BorderBrush="#673AB7" BorderThickness="1" CornerRadius="7" Padding="10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="LIVE ENGINE ANALYSIS"
+                                               Foreground="#BB86FC" FontSize="13" FontWeight="Bold"/>
+                                    <Border Grid.Column="1" Background="#26324A" CornerRadius="8" Padding="7,2">
+                                        <TextBlock x:Name="TxtAnalyseStatus" Text="Ready"
+                                                   Foreground="#C8D6E5" FontSize="10" FontWeight="SemiBold"/>
+                                    </Border>
+                                </Grid>
+
+                                <TextBlock Name="TxtAnalyseCoup" Text="Best move: —"
+                                           Foreground="White" FontSize="14" FontWeight="SemiBold"
+                                           Margin="0,0,0,3"/>
+                                <TextBlock Name="TxtAnalyseScore" Text="Score: —"
+                                           Foreground="#90EE90" FontSize="12" Margin="0,0,0,6"/>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="DEPTH" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                        <TextBlock Name="TxtLiveDepth" Text="—" Style="{StaticResource AnalysisMetric}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="TIME" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                        <TextBlock Name="TxtLiveTime" Text="—" Style="{StaticResource AnalysisMetric}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="NODES" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                        <TextBlock Name="TxtLiveNodes" Text="—" Style="{StaticResource AnalysisMetric}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="NPS" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                        <TextBlock Name="TxtLiveNps" Text="—" Style="{StaticResource AnalysisMetric}"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="PRINCIPAL VARIATION" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                <TextBlock Name="TxtAnalysePV" Text="—"
+                                           Foreground="#D7E3FC" FontSize="11" FontFamily="Consolas"
+                                           TextWrapping="Wrap" Margin="0,2,0,5"/>
+                                <TextBlock Name="TxtAnalyseStats" Text="Choose Analyze to evaluate the current position."
+                                           Foreground="#8A98B3" FontSize="10" TextWrapping="Wrap" Margin="0,0,0,7"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="74"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Name="BtnAnalyse" Content="▶ Analyze position" Height="30"
+                                            Background="#6C5CE7" Foreground="White" FontSize="11" FontWeight="Bold"
+                                            BorderThickness="0" Click="BtnAnalyse_Click"/>
+                                    <Button Name="BtnStopAnalyse" Grid.Column="1" Content="■ Stop" Height="30"
+                                            Margin="6,0,0,0" Background="#B23A48" Foreground="White"
+                                            FontSize="11" FontWeight="Bold" BorderThickness="0"
+                                            IsEnabled="False" Click="BtnStopAnalyse_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="OPENING" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <TextBlock Name="TxtOpening" Text="—"
+                                       Foreground="#FFD700" FontSize="12" FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
+                        <TextBlock Text="OPENING VARIETY" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <StackPanel>
+                                <CheckBox Name="ChkOpeningVariety" Content="Use strict near-equal opening variety"
+                                          Foreground="#E0E6F0" IsChecked="False"
+                                          Checked="ChkOpeningVariety_Changed"
+                                          Unchecked="ChkOpeningVariety_Changed"/>
+
+                                <Grid Margin="0,7,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider Name="SliderOpeningVariety" Minimum="0" Maximum="24" Value="12"
+                                            TickFrequency="2" IsSnapToTickEnabled="True"
+                                            ValueChanged="SliderOpeningVariety_Changed"/>
+                                    <TextBlock Name="TxtOpeningVariety" Grid.Column="1" Text="off"
+                                               Foreground="White" FontSize="11" FontWeight="Bold"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <TextBlock Text="Opening window" Foreground="#AAB8D4" FontSize="9" Margin="0,3,0,0"/>
+
+                                <Grid Margin="0,7,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider Name="SliderOpeningMargin" Minimum="0" Maximum="20" Value="8"
+                                            TickFrequency="1" IsSnapToTickEnabled="True"
+                                            ValueChanged="SliderOpeningMargin_Changed"/>
+                                    <TextBlock Name="TxtOpeningMargin" Grid.Column="1" Text="8 cp"
+                                               Foreground="White" FontSize="11" FontWeight="Bold"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="Maximum score gap from best move" Foreground="#AAB8D4" FontSize="9" Margin="0,3,0,0"/>
+
+                                <Grid Margin="0,7,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Slider Name="SliderOpeningAlternativeChance" Minimum="0" Maximum="50" Value="20"
+                                            TickFrequency="5" IsSnapToTickEnabled="True"
+                                            ValueChanged="SliderOpeningAlternativeChance_Changed"/>
+                                    <TextBlock Name="TxtOpeningAlternativeChance" Grid.Column="1" Text="20%"
+                                               Foreground="White" FontSize="11" FontWeight="Bold"
+                                               Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="Chance of selecting an eligible alternative" Foreground="#AAB8D4" FontSize="9" Margin="0,3,0,0"/>
+
+                                <TextBlock Name="TxtOpeningVarietyDescription"
+                                           Text="Disabled: the engine always plays its deterministic best move or its deterministic book continuation."
+                                           Foreground="#8A98B3" FontSize="9" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="STATIC EVALUATION" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <TextBlock Name="TxtEval" Text="0.0"
+                                       Foreground="#90EE90" FontSize="22" FontWeight="Bold"/>
+                        </Border>
+
+                        <TextBlock Text="POSITION" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <TextBlock Name="TxtPositionState" Text="—"
+                                       Foreground="#D7E3FC" FontSize="11" FontFamily="Consolas"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
+                        <TextBlock Text="THINK TIME" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Slider Name="SliderTemps"
+                                        Minimum="500" Maximum="10000" Value="2000"
+                                        TickFrequency="500" IsSnapToTickEnabled="True"
+                                        ValueChanged="SliderTemps_Changed"/>
+                                <TextBlock Name="TxtTemps" Grid.Column="1" Text="2.0s"
+                                           Foreground="White" FontSize="13" FontWeight="Bold"
+                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="LAST SEARCH" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="⏱ Time" Foreground="#6C7A9C" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Name="TxtTime" Text="—" Foreground="#E0E6F0" FontSize="13" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="🔢 Nodes" Foreground="#6C7A9C" FontSize="10" FontWeight="Bold"/>
+                                    <TextBlock Name="TxtNodes" Text="—" Foreground="#E0E6F0" FontSize="13" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="EXTERNAL UCI BENCHMARK" Style="{StaticResource LabelInfo}"/>
+                        <Border Background="#0F3460" CornerRadius="6" Padding="10,8">
+                            <StackPanel>
+                                <TextBlock Name="TxtExternalEngine" Text="No external UCI engine loaded."
+                                           Foreground="#FFD700" FontSize="11" FontWeight="SemiBold"
+                                           TextWrapping="Wrap"/>
+                                <Grid Margin="0,7,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="82"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Name="BtnImportEngine" Content="📂 Import UCI engine" Height="28"
+                                            Background="#8E44AD" Foreground="White" FontSize="10" FontWeight="Bold"
+                                            BorderThickness="0" Click="BtnImportEngine_Click"/>
+                                    <Button Name="BtnRemoveEngine" Grid.Column="1" Content="Remove" Height="28"
+                                            Margin="6,0,0,0" Background="#607D8B" Foreground="White" FontSize="10"
+                                            BorderThickness="0" Click="BtnRemoveEngine_Click"/>
+                                </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                        <TextBlock Text="GAMES" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                        <TextBox Name="TxtBenchmarkGames" Text="2" Height="25" Padding="5,2"
+                                                 Background="#16213E" Foreground="White" BorderBrush="#546E7A"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="TIME / MOVE (ms)" Foreground="#6C7A9C" FontSize="9" FontWeight="Bold"/>
+                                        <TextBox Name="TxtBenchmarkTime" Text="1000" Height="25" Padding="5,2"
+                                                 Background="#16213E" Foreground="White" BorderBrush="#546E7A"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="74"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button Name="BtnBenchmark" Content="⚔ Run fair benchmark" Height="30"
+                                            Background="#B26A00" Foreground="White" FontSize="10" FontWeight="Bold"
+                                            BorderThickness="0" Click="BtnBenchmark_Click"/>
+                                    <Button Name="BtnStopBenchmark" Grid.Column="1" Content="■ Stop" Height="30"
+                                            Margin="6,0,0,0" Background="#B23A48" Foreground="White" FontSize="10"
+                                            BorderThickness="0" IsEnabled="False" Click="BtnStopBenchmark_Click"/>
+                                </Grid>
+                                <TextBlock Name="TxtBenchmarkStatus" Text="Import a standard UCI executable to run alternating-color matches."
+                                           Foreground="#C8D6E5" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,0"/>
+                                <TextBlock Name="TxtBenchmarkResults" Text="Main engine: 0W 0D 0L"
+                                           Foreground="#90EE90" FontSize="11" FontWeight="Bold" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="1" Margin="8,0,8,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="MOVES PLAYED" Style="{StaticResource LabelInfo}" Margin="6,6,6,4"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Name="ScrollCoups">
+                        <ItemsControl Name="MovesList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="4" Margin="0,1" Padding="8,4">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent"/>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#0F3460"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding}" Foreground="#C8D6E5"
+                                                   FontSize="12" FontFamily="Consolas"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

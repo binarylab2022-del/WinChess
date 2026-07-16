@@ -1,0 +1,17 @@
+Correctness Phase 1 regression run
+==================================
+Compiler: g++ -std=c++17 -Wall -Wextra -Wpedantic -O2
+Result: All chess-core correctness tests passed.
+
+Validated:
+- Initial-position perft d4 = 197281
+- Kiwipete perft d3 = 97862
+- Position 3 perft d3 = 2812
+- Position 4 perft d3 = 9467
+- Position 5 perft d3 = 62379
+- FEN validation and round-trip state
+- Castling rights after rook capture
+- Halfmove/fullmove counters and undo restoration
+- Zobrist restoration after legal-move filtering and perft
+- Threefold repetition state tracking
+- Quiescence handling while in check

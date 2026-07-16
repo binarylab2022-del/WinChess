@@ -1,0 +1,25 @@
+Phase 6 — Square Board and Live Analysis
+
+Native strict-warning regression command:
+  g++ -std=c++17 -Wall -Wextra -Wpedantic -O2 -pthread -I../ChessDLL ChessCoreTests.cpp -o chess_core_tests_phase6
+
+Result:
+  All chess-core correctness tests passed.
+
+Sanitizer regression command:
+  g++ -std=c++17 -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined -pthread -I../ChessDLL ChessCoreTests.cpp -o chess_core_tests_phase6_asan
+
+Result:
+  All chess-core correctness tests passed.
+
+Additional Phase 6 coverage:
+  - Stable final GetSearchProgress snapshot: depth, nodes, elapsed time,
+    best UCI move and principal variation.
+  - GetPVUCI returns the same stable PV as GetSearchProgress.
+  - Background-search polling test: a controller thread repeatedly reads
+    GetSearchProgress while the native worker searches; telemetry is observed
+    and the final PV remains valid.
+
+UI static checks:
+  - MainWindow.xaml parsed successfully as XML.
+  - The WPF application still requires Windows/.NET desktop runtime testing.

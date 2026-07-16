@@ -1,0 +1,24 @@
+Chess Project — Search Stability Phase 2
+
+Validation run:
+1. g++ -std=c++17 -Wall -Wextra -Wpedantic -O2 -I../ChessDLL ChessCoreTests.cpp
+2. ./chess_core_tests
+3. g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -I../ChessDLL ChessCoreTests.cpp
+4. ASAN_OPTIONS=detect_leaks=0 ./chess_core_tests_asan
+
+Result:
+All chess-core correctness tests passed.
+
+Covered invariants:
+- FEN round-trip and transactional validation
+- castling rights after rook capture
+- complete undo and Zobrist restoration
+- threefold repetition
+- quiescence handling while in check
+- search-state non-mutation
+- principal variation reconstruction
+- quiet promotion handling in q-search
+- checkmate priority over the 50-move rule
+- transposition-table halfmove-clock isolation
+- immediate native stop handling
+- standard perft regressions through configured depths

@@ -1,0 +1,18 @@
+# Run from the folder containing ChessUCI.exe and ChessDLL.dll.
+# One command per line.
+uci
+isready
+setoption name Hash value 64
+setoption name Move Overhead value 30
+setoption name Use PVS value true
+setoption name Use LMR value true
+setoption name Use Aspiration Windows value true
+ucinewgame
+position startpos moves e2e4 e7e5 g1f3 b8c6
+go depth 4
+stop
+position fen 7k/6Q1/7K/8/8/8/8/8 b - - 0 1
+go movetime 100
+quit
+
+# Expected: uciok, readyok, an info line, and one bestmove line for each search.

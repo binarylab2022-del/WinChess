@@ -1,0 +1,23 @@
+Integration Phase 3 validation
+==============================
+
+Executed in the Linux/WSL-compatible native test harness:
+
+1. g++ -std=c++20 -Wall -Wextra -Wpedantic -O2 -I../ChessDLL ChessCoreTests.cpp
+   Result: PASS — All chess-core correctness tests passed.
+
+2. g++ -std=c++17 -fsanitize=address,undefined -fno-omit-frame-pointer -I../ChessDLL ChessCoreTests.cpp
+   Result: PASS — AddressSanitizer and UndefinedBehaviorSanitizer reported no failure.
+
+3. ChessUCI.cpp syntax check with a minimal Windows API header stub
+   Result: PASS — C++20 syntax and warnings check passed.
+
+4. ChessGUI.csproj, ChessDLL.vcxproj, ChessUCI.vcxproj XML parse check
+   Result: PASS.
+
+Not run in this environment:
+- Visual Studio/MSVC x64 build;
+- WPF/.NET 10 runtime smoke test;
+- live UCI test against the compiled Windows DLL.
+
+These require Windows Desktop C++ and .NET build tooling.

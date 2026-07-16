@@ -1,0 +1,24 @@
+Strength and Performance Phase 4 benchmark
+==========================================
+
+Reference position
+------------------
+r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1
+
+Command used
+------------
+g++ -std=c++20 -O3 -DNDEBUG ChessSearchBenchmarks.cpp -o chess_bench
+./chess_bench 6
+
+Measured result in the delivery environment
+-------------------------------------------
+Alpha-beta baseline      depth=6 move=d5e6 score=22 nodes=1045012 time_ms=692
+PVS + TT ordering        depth=6 move=d5e6 score=22 nodes=681852  time_ms=459
+PVS + LMR + aspiration   depth=6 move=d5e6 score=22 nodes=548787  time_ms=338
+
+Relative to the baseline, the PVS-only configuration visited about 34.8% fewer
+nodes. The full configuration visited about 47.5% fewer nodes while preserving
+the fixed-depth score and best move on this regression position.
+
+Timing is machine-dependent. Node counts, completed depth, legal move, and score
+are the more useful regression signals.

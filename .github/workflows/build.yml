@@ -1,0 +1,46 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-core:
+    name: Native core tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  windows-x64:
+    name: Windows x64 solution
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: microsoft/setup-msbuild@v2
+      - name: Restore and build
+        run: msbuild ChessProject.slnx /restore /m /p:Configuration=Release /p:Platform=x64
+      - name: Run native regressions
+        run: .\bin\x64\Release\WinChessCoreTests.exe
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinChess-windows-x64
+          if-no-files-found: error
+          path: |
+            ChessGUI/bin/Release/net10.0-windows/**
+            bin/x64/Release/ChessDLL.dll
+            bin/x64/Release/WinChessUCI.exe

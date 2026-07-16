@@ -1,0 +1,16 @@
+Phase 7 validation (Linux portable native core)
+
+- C++20 compile with -Wall -Wextra -Wpedantic: PASSED
+- ChessCoreTests: PASSED
+- AddressSanitizer + UndefinedBehaviorSanitizer ChessCoreTests: PASSED
+- XAML XML parse: PASSED
+- C# source and XAML event-name consistency check: PASSED
+
+New native checks:
+- Same SetRandomSeed() value reproduces the same randomized opening-book move.
+- Opening-book and opening-variety controls can both be disabled for benchmark mode.
+
+Not executed in this environment:
+- Visual Studio x64 native DLL build
+- .NET 10 WPF compilation/runtime
+- Live import of a Windows external UCI .exe

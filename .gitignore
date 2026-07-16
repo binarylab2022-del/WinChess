@@ -1,0 +1,45 @@
+# Visual Studio and MSBuild
+.vs/
+**/bin/
+**/obj/
+Debug/
+Release/
+x64/
+x86/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.pdb
+*.ilk
+*.tlog
+*.log
+
+# .NET and NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# CMake and native test outputs
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+ChessTests/chess_core_tests
+ChessTests/winchess_core_tests
+ChessTests/*.exe
+
+# Release output
+artifacts/
+
+# Native copies accidentally placed in source folders
+ChessGUI/ChessDLL.dll
+ChessGUI/WinChessUCI.exe
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

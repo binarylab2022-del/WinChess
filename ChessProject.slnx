@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ChessDLL/ChessDLL.vcxproj" Id="95b50fbb-b270-4d6b-a2da-0467cd21b1b4" />
+  <Project Path="ChessGUI/ChessGUI.csproj" />
+  <Project Path="ChessUCI/ChessUCI.vcxproj" Id="2693d676-06bc-47c8-9fe9-89239b72f4cc" />
+  <Project Path="ChessTests/ChessCoreTests.vcxproj" Id="d38e575b-bdb5-4500-ab2c-0b253cfdaa58" />
+</Solution>
