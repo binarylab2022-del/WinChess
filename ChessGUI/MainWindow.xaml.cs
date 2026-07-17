@@ -56,7 +56,7 @@ namespace ChessGUI
         };
 
         private BoardSnapshot _boardSnapshot = new();
-        private Button selectedSquare = null;
+        private Button? selectedSquare;
         private int selectedRow;
         private int selectedCol;
         private bool whiteIsHuman = true;
@@ -67,8 +67,8 @@ namespace ChessGUI
         private bool _engineThinking = false;
         private bool _boardFlipped = false;
         private int _boardThemeIndex = 0;
-        private Button derniereFrom = null;
-        private Button derniereTo = null;
+        private Button? derniereFrom;
+        private Button? derniereTo;
         private int depthWhite = 4;
         private int depthBlack = 4;
 
@@ -89,7 +89,7 @@ namespace ChessGUI
         private int _benchmarkDraws;
         private int _benchmarkLosses;
 
-        private ContentPresenter GetPresenter(Button cell)
+        private ContentPresenter? GetPresenter(Button cell)
        {
             var innerGrid = cell.Content as Grid;
             if (innerGrid == null) return null;
@@ -119,6 +119,10 @@ namespace ChessGUI
             return squares[display.row, display.col];
         }
 
+        /// <summary>
+        /// Initializes the WinChess main window, board controls,
+        /// native chess engine, and live-analysis services.
+        /// </summary>
         public MainWindow()
         {
             InitializeComponent();
@@ -145,6 +149,7 @@ namespace ChessGUI
             ComputerTurnIfNeeded();
         }
 
+        /// <inheritdoc />
         protected override void OnClosed(EventArgs e)
         {
             _benchmarkCts?.Cancel();
@@ -238,7 +243,7 @@ namespace ChessGUI
                 {
                     var engine = ToEngineCoordinate(displayRow, displayCol);
                     PieceCode piece = _boardSnapshot.PieceAtCanonical(engine.row, engine.col);
-                    ContentPresenter presenter = GetPresenter(squares[displayRow, displayCol]);
+                    ContentPresenter? presenter = GetPresenter(squares[displayRow, displayCol]);
                     if (presenter != null)
                         presenter.Content = PieceToImage(piece);
                 }
@@ -248,10 +253,10 @@ namespace ChessGUI
             MettreAJourListeCoups();
         }
 
-        private ImageSource ChargerSourcePiece(PieceCode piece)
+        private ImageSource? ChargerSourcePiece(PieceCode piece)
         {
             if (piece == PieceCode.Empty) return null;
-            if (_pieceSources.TryGetValue(piece, out ImageSource source)) return source;
+            if (_pieceSources.TryGetValue(piece, out ImageSource? source) && source is not null) return source;
 
             string[] names =
             {
@@ -266,7 +271,7 @@ namespace ChessGUI
                 TextAsGeometry = false
             };
             var converter = new FileSvgReader(settings);
-            DrawingGroup drawing = converter.Read(path);
+            DrawingGroup? drawing = converter.Read(path);
             if (drawing == null) return null;
 
             var image = new DrawingImage(drawing);
@@ -275,9 +280,9 @@ namespace ChessGUI
             return image;
         }
 
-        private Image PieceToImage(PieceCode piece)
+        private Image? PieceToImage(PieceCode piece)
         {
-            ImageSource source = ChargerSourcePiece(piece);
+            ImageSource? source = ChargerSourcePiece(piece);
             if (source == null) return null;
             return new Image
             {
@@ -345,7 +350,8 @@ namespace ChessGUI
             int row = engine.row;
             int col = engine.col;
 
-            if (selectedSquare == null)
+            Button? previousSelection = selectedSquare;
+            if (previousSelection is null)
             {
                 PieceCode piece = _boardSnapshot.PieceAtCanonical(row, col);
                 if (piece == PieceCode.Empty) return;
@@ -360,7 +366,7 @@ namespace ChessGUI
                 return;
             }
 
-            selectedSquare.BorderThickness = new Thickness(0);
+            previousSelection.BorderThickness = new Thickness(0);
             EffacerSurbrillance();
             ClearHintHighlight();
 
@@ -433,7 +439,7 @@ namespace ChessGUI
                 };
                 btn.Click += (s, ev) =>
                 {
-                    result = (int)(s as Button).Tag;
+                    if (s is Button button && button.Tag is int promotionValue) result = promotionValue;
                     dialog.Close();
                 };
                 panel.Children.Add(btn);
@@ -981,9 +987,9 @@ namespace ChessGUI
                         {
                             TxtBenchmarkStatus.Text =
                                 $"Game {game + 1}/{games}: {external.DisplayName} thinking…";
-                            string response = await external.GetBestMoveAsync(
+                            string? response = await external.GetBestMoveAsync(
                                 ChessAPI.GetFENString(), timePerMove, token);
-                            if (!PlayExternalUciMove(response))
+                            if (string.IsNullOrWhiteSpace(response) || !PlayExternalUciMove(response))
                             {
                                 ++_benchmarkWins;
                                 TxtBenchmarkStatus.Text =
@@ -1399,7 +1405,7 @@ namespace ChessGUI
             {
                 for (int j = 0; j < manquantes[i]; j++)
                 {
-                    Image image = PieceToImage(pieces[i]);
+                    Image? image = PieceToImage(pieces[i]);
                     if (image == null) continue;
                     image.Width = 22;
                     image.Height = 22;
