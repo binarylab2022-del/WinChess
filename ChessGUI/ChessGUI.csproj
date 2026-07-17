@@ -1,12 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <AssemblyName>WinChess</AssemblyName>
     <Product>WinChess</Product>
-    <Description>Windows chess application with a native C++ engine, WPF GUI, and UCI host.</Description>
-    <Authors>Ahlem Chafia; WinChess contributors</Authors>
+    <Description>Open-source Windows chess application with a native C++ engine, WPF GUI, and UCI host.</Description>
+    <Authors>Touil Ghassen; BAZIZ Chafia; BOUAKAZ Ahlem</Authors>
     <Version>0.1.0</Version>
     <RepositoryUrl>https://github.com/binarylab2022-del/WinChess</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -20,8 +20,10 @@
          prevents BadImageFormatException and keeps deployment deterministic. -->
     <PlatformTarget>x64</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
+    <Company>BinaryLab</Company>
+    <Copyright>Copyright © 2026 Touil Ghassen, BAZIZ Chafia, BOUAKAZ Ahlem</Copyright>
+    <PackageProjectUrl>https://github.com/binarylab2022-del/WinChess</PackageProjectUrl>
   </PropertyGroup>
-
   <ItemGroup>
     <None Remove="Pieces\bB.svg" />
     <None Remove="Pieces\bK.svg" />
@@ -36,7 +38,6 @@
     <None Remove="Pieces\wQ.svg" />
     <None Remove="Pieces\wR.svg" />
   </ItemGroup>
-
   <ItemGroup>
     <Content Include="Pieces\bB.svg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -75,23 +76,16 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
-
   <ItemGroup>
     <PackageReference Include="SharpVectors.Wpf" Version="1.8.5" />
   </ItemGroup>
-
   <ItemGroup>
     <ProjectReference Include="..\ChessDLL\ChessDLL.vcxproj" />
   </ItemGroup>
-
   <Target Name="CopyNativeChessEngine" AfterTargets="Build">
     <PropertyGroup>
       <NativeChessDll>$(MSBuildProjectDirectory)\..\bin\x64\$(Configuration)\ChessDLL.dll</NativeChessDll>
     </PropertyGroup>
-    <Copy SourceFiles="$(NativeChessDll)"
-          DestinationFolder="$(OutDir)"
-          SkipUnchangedFiles="true"
-          Condition="Exists('$(NativeChessDll)')" />
+    <Copy SourceFiles="$(NativeChessDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('$(NativeChessDll)')" />
   </Target>
-
 </Project>

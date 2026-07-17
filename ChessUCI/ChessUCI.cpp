@@ -529,7 +529,7 @@ int main() {
         const std::string command = tokens[0];
         if (command == "uci") {
             writeLine("id name WinChess");
-            writeLine("id author Ahlem Chafia");
+            writeLine("id author Touil Ghassen, BAZIZ Chafia, BOUAKAZ Ahlem");
             writeLine("option name Hash type spin default 64 min 1 max " + std::to_string(g_getHashMaximum()));
             writeLine("option name Move Overhead type spin default 30 min 0 max 5000");
             writeLine("option name Use PVS type check default true");
