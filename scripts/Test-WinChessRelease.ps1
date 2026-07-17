@@ -81,8 +81,26 @@ function Invoke-CapturedCommand {
         [scriptblock]$Command
     )
 
-    $output = & $Command 2>&1
-    $exitCode = $LASTEXITCODE
+    # Windows PowerShell 5.1 can convert text written by native commands to
+    # stderr into a terminating NativeCommandError when the script-wide
+    # ErrorActionPreference is Stop. Commands such as "git fetch" legitimately
+    # write progress information (for example, "From https://...") to stderr
+    # even when they succeed. Temporarily use Continue and rely on the native
+    # process exit code as the source of truth.
+    $previousErrorActionPreference = $ErrorActionPreference
+
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = & $Command 2>&1
+        $exitCode = $LASTEXITCODE
+    }
+    catch {
+        $output = @($_)
+        $exitCode = 1
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
 
     return [pscustomobject]@{
         Output   = @($output)
