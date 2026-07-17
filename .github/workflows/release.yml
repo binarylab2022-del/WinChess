@@ -3,54 +3,164 @@ name: Package release
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - "v*.*.*"
+
   workflow_dispatch:
     inputs:
       version:
-        description: Version without the leading v
+        description: "Version without the leading v, for example 0.1.0"
         required: true
         type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   package:
+    name: Build and package WinChess
     runs-on: windows-2025-vs2026
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v5
+      - name: Check out repository
+        uses: actions/checkout@v7
         with:
-          dotnet-version: 10.0.x
-      - uses: microsoft/setup-msbuild@v2
+          fetch-depth: 0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v3
+
       - name: Resolve version
         id: version
         shell: pwsh
         run: |
-          if ('${{ github.event_name }}' -eq 'workflow_dispatch') {
-            "value=${{ inputs.version }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          } else {
-            $tag = '${{ github.ref_name }}'
-            "value=$($tag.TrimStart('v'))" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+              $version = "${{ inputs.version }}"
           }
+          else {
+              $tag = "${{ github.ref_name }}"
+
+              if (-not $tag.StartsWith("v")) {
+                  throw "Expected a tag beginning with v, but received '$tag'."
+              }
+
+              $version = $tag.Substring(1)
+          }
+
+          if ($version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
+              throw "Invalid semantic version: '$version'."
+          }
+
+          "value=$version" |
+              Out-File `
+                  -FilePath $env:GITHUB_OUTPUT `
+                  -Encoding utf8 `
+                  -Append
+
+          Write-Host "Resolved version: $version"
+
       - name: Build, test, and package
         shell: pwsh
-        run: ./scripts/Publish-Release.ps1 -Version '${{ steps.version.outputs.value }}'
-      - uses: actions/upload-artifact@v4
+        run: |
+          ./scripts/Publish-Release.ps1 `
+              -Version "${{ steps.version.outputs.value }}"
+
+      - name: Verify release outputs
+        id: outputs
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.value }}"
+          $zip = "artifacts/WinChess-$version-win-x64.zip"
+          $checksum = "$zip.sha256"
+
+          foreach ($path in @($zip, $checksum)) {
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                  throw "Expected release output was not found: $path"
+              }
+          }
+
+          "zip=$zip" |
+              Out-File `
+                  -FilePath $env:GITHUB_OUTPUT `
+                  -Encoding utf8 `
+                  -Append
+
+          "checksum=$checksum" |
+              Out-File `
+                  -FilePath $env:GITHUB_OUTPUT `
+                  -Encoding utf8 `
+                  -Append
+
+          Get-Item $zip, $checksum |
+              Select-Object FullName, Length |
+              Format-Table -AutoSize
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v7
         with:
           name: WinChess-${{ steps.version.outputs.value }}-win-x64
-          path: artifacts/WinChess-${{ steps.version.outputs.value }}-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ steps.outputs.outputs.zip }}
+            ${{ steps.outputs.outputs.checksum }}
+
       - name: Create or update GitHub release
         if: github.event_name == 'push'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = '${{ github.ref_name }}'
-          $zip = 'artifacts/WinChess-${{ steps.version.outputs.value }}-win-x64.zip'
+          $tag = "${{ github.ref_name }}"
+          $version = "${{ steps.version.outputs.value }}"
+          $zip = "${{ steps.outputs.outputs.zip }}"
+          $checksum = "${{ steps.outputs.outputs.checksum }}"
+
           gh release view $tag 2>$null
+
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag $zip --title "WinChess ${{ steps.version.outputs.value }}" --generate-notes
-          } else {
-            gh release upload $tag $zip --clobber
+              $arguments = @(
+                  "release",
+                  "create",
+                  $tag,
+                  $zip,
+                  $checksum,
+                  "--title",
+                  "WinChess $version"
+              )
+
+              if (Test-Path -LiteralPath "RELEASE_NOTES.md") {
+                  $arguments += @(
+                      "--notes-file",
+                      "RELEASE_NOTES.md"
+                  )
+              }
+              else {
+                  $arguments += "--generate-notes"
+              }
+
+              & gh @arguments
+
+              if ($LASTEXITCODE -ne 0) {
+                  throw "GitHub release creation failed with exit code $LASTEXITCODE."
+              }
+          }
+          else {
+              gh release upload `
+                  $tag `
+                  $zip `
+                  $checksum `
+                  --clobber
+
+              if ($LASTEXITCODE -ne 0) {
+                  throw "GitHub release upload failed with exit code $LASTEXITCODE."
+              }
           }
