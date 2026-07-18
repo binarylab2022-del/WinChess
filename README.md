@@ -124,9 +124,9 @@ Bug reports, reproducible test positions, performance measurements, documentatio
 
 ## Authors
 
-- **Touil Ghassen** — Project lead, software architecture, and chess-engine development
-- **BAZIZ Chafia** — Developer
-- **BOUAKAZ Ahlem** — Developer
+- **Touil Ghassen** â€” Project lead, software architecture, and chess-engine development
+- **BAZIZ Chafia** â€” Developer
+- **BOUAKAZ Ahlem** â€” Developer
 
 See [AUTHORS.md](AUTHORS.md) for detailed authorship and contribution information.
 ## License
