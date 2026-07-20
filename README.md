@@ -16,7 +16,6 @@
 <!-- winchess:status:end -->
 WinChess is an open-source chess application for Windows. It combines a native C++ chess engine, a WPF desktop interface, and a UCI command-line host that can be loaded by compatible chess GUIs.
 
-> **Project status:** early public release. The native core has a substantial regression suite, but playing strength and Windows packaging still need broader community testing.
 
 ## Main features
 
@@ -136,5 +135,5 @@ The WinChess source code is licensed under the [MIT License](LICENSE).
 The bundled Cburnett chess-piece SVG files are separately licensed under **CC BY-SA 3.0**. SharpVectors is a BSD-3-Clause dependency. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ChessGUI/Pieces/README.md](ChessGUI/Pieces/README.md).
 
 ## Credits
-
-The UCI engine identifies the original author as **Ahlem Chafia**. The public repository is maintained through the BinaryLab GitHub account with contributions welcomed from the community.
+WinChess is developed and maintained by the contributors listed in
+[AUTHORS.md](AUTHORS.md). Community contributions are welcome.
